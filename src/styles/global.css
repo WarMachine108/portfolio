@@ -1,0 +1,347 @@
+/* Unslopped Red Bull Night (dark) + Porsche GT Silver (light) design tokens
+   Strict 4px spacing scale · Quiet hairlines · Single accent · Chamfered geometry */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #080a0f;
+  --bg-elevated: #0e121b;
+  --bg-hover: #151a26;
+  --text: #f0f2f7;
+  --muted: #9aa2b2;
+  --dim: #838ca0;
+  --line: rgba(240, 242, 247, 0.09);
+  --line-strong: rgba(240, 242, 247, 0.16);
+  --accent: #e10600;
+  --accent-text: #e10600;
+  --on-accent: #ffffff;
+  --code-bg: #0c1018;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #e3e5e9;
+  --bg-elevated: #d8dbe2;
+  --bg-hover: #ced2db;
+  --text: #111318;
+  --muted: #494e5b;
+  --dim: #4f5563;
+  --line: rgba(17, 19, 24, 0.09);
+  --line-strong: rgba(17, 19, 24, 0.18);
+  --accent: #b00400;
+  --accent-text: #b00400;
+  --on-accent: #ffffff;
+  --code-bg: #d8dbe2;
+}
+
+:root {
+  --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wrap-w: 1152px;
+  --prose-w: 760px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.chamfer-sm:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.wrap-narrow {
+  width: 100%;
+  max-width: var(--prose-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chamfered geometry preserved cleanly with subtle 1px hairline border */
+.chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+.chamfer-shell {
+  padding: 1px;
+  background: var(--line-strong);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.chamfer-shell > .chamfer-inner {
+  background: var(--bg-elevated);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 11px) 0,
+    100% 11px,
+    100% 100%,
+    11px 100%,
+    0 calc(100% - 11px)
+  );
+}
+
+/* Section rhythm on 4px grid */
+.sec {
+  padding-block: 56px;
+}
+
+@media (max-width: 480px) {
+  .wrap,
+  .wrap-narrow {
+    padding: 0 16px;
+  }
+
+  .sec {
+    padding-block: 44px;
+  }
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sec-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--accent-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sec-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.sec-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.sec-title {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.sec-title span {
+  color: var(--accent-text);
+}
+
+/* Shiki dual-theme support for project blogs */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--code-bg) !important;
+}
+
+:root[data-theme='light'] .astro-code,
+:root[data-theme='light'] .astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: var(--code-bg) !important;
+}
+
+.astro-code {
+  padding: 16px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Prose styling for Markdown project debriefs */
+.prose h2 {
+  margin: 32px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose h3 {
+  margin: 24px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prose p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.prose strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.prose li {
+  margin-bottom: 8px;
+}
+
+.prose code:not(pre code) {
+  padding: 2px 6px;
+  font-size: 13px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.prose blockquote {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.prose blockquote p {
+  margin: 0;
+  color: var(--text);
+}
+
+.prose a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Printable /resume stylesheet */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+
+  :root,
+  :root[data-theme='dark'],
+  :root[data-theme='light'] {
+    --bg: #ffffff;
+    --bg-elevated: #ffffff;
+    --text: #111111;
+    --muted: #222222;
+    --dim: #444444;
+    --line: #bbbbbb;
+    --accent: #111111;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .wrap,
+  .wrap-narrow {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none;
+  }
+}

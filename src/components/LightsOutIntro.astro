@@ -1,0 +1,745 @@
+<!-- F1 Starting Lights ("Lights Out") animated telemetry & split-gate intro.
+     Plays once per browser session on entry, or on manual replay. -->
+<div id="lights-out" class="lo-overlay no-print" aria-hidden="true">
+  <div class="lo-curtain lo-curtain-top">
+    <div class="lo-grid-bg" aria-hidden="true"></div>
+    <div class="lo-markers mono" aria-hidden="true">
+      <span>150m</span>
+      <span>100m</span>
+      <span>50m</span>
+      <span>GRID 01</span>
+    </div>
+  </div>
+
+  <div class="lo-curtain lo-curtain-bot">
+    <div class="lo-grid-bg" aria-hidden="true"></div>
+  </div>
+
+  <div class="lo-streaks" aria-hidden="true">
+    <span class="lo-streak lo-streak-1"></span>
+    <span class="lo-streak lo-streak-2"></span>
+    <span class="lo-streak lo-streak-3"></span>
+    <span class="lo-streak lo-streak-4"></span>
+  </div>
+
+  <div class="lo-seam" aria-hidden="true">
+    <span class="lo-seam-flash"></span>
+  </div>
+
+  <div class="lo-center">
+    <div class="lo-telemetry mono">
+      <span id="lo-status" class="lo-status">GRID READY</span>
+      <span class="lo-tel-right">
+        <span id="lo-rpm" class="lo-rpm">8,400 RPM</span>
+        <span id="lo-timer" class="lo-timer">0.00s</span>
+      </span>
+    </div>
+
+    <div class="lo-rig">
+      <div class="lo-beam" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="lo-gantry chamfer">
+        <div class="lo-pod" data-pod="0">
+          <span class="lo-lamp lo-lamp-top"></span>
+          <span class="lo-lamp lo-lamp-bot"></span>
+        </div>
+        <div class="lo-pod" data-pod="1">
+          <span class="lo-lamp lo-lamp-top"></span>
+          <span class="lo-lamp lo-lamp-bot"></span>
+        </div>
+        <div class="lo-pod" data-pod="2">
+          <span class="lo-lamp lo-lamp-top"></span>
+          <span class="lo-lamp lo-lamp-bot"></span>
+        </div>
+        <div class="lo-pod" data-pod="3">
+          <span class="lo-lamp lo-lamp-top"></span>
+          <span class="lo-lamp lo-lamp-bot"></span>
+        </div>
+        <div class="lo-pod" data-pod="4">
+          <span class="lo-lamp lo-lamp-top"></span>
+          <span class="lo-lamp lo-lamp-bot"></span>
+        </div>
+      </div>
+
+      <div class="lo-rev-bar" aria-hidden="true">
+        <span data-rev="0"></span>
+        <span data-rev="1"></span>
+        <span data-rev="2"></span>
+        <span data-rev="3"></span>
+        <span data-rev="4"></span>
+      </div>
+    </div>
+
+    <div class="lo-identity">
+      <div class="lo-brand">Tanmay <span>Agarwal</span></div>
+      <div class="lo-sub mono">Backend · Data · Systems</div>
+    </div>
+  </div>
+
+  <button id="lo-skip" type="button" class="lo-skip chamfer-sm">
+    Skip <span class="mono">[Esc]</span>
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    const root = document.documentElement;
+    const overlay = document.getElementById('lights-out');
+    const statusEl = document.getElementById('lo-status');
+    const timerEl = document.getElementById('lo-timer');
+    const rpmEl = document.getElementById('lo-rpm');
+    const skipBtn = document.getElementById('lo-skip');
+    const pods = Array.from(document.querySelectorAll('[data-pod]'));
+    const revs = Array.from(document.querySelectorAll('[data-rev]'));
+
+    if (!overlay) return;
+
+    let active = false;
+    let timers = [];
+    let rafId = 0;
+    let seqStart = 0;
+    let litCount = 0;
+    let currentRpm = 8400;
+    let lastRpmSample = 0;
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function onKeySkip(e) {
+      if (!active) return;
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        window.__f1Audio?.click();
+        finishIntro();
+      }
+    }
+
+    function updateTelemetry(now) {
+      if (!active) return;
+      const elapsed = Math.max(0, (now - seqStart) / 1000);
+      if (timerEl) {
+        timerEl.textContent = `${elapsed.toFixed(2)}s`;
+      }
+      if (rpmEl && now - lastRpmSample >= 75) {
+        lastRpmSample = now;
+        const target = 8400 + litCount * 800;
+        currentRpm += (target - currentRpm) * 0.32;
+        const micro = Math.round(Math.sin(now * 0.015) * 20);
+        const val = Math.round((currentRpm + micro) / 10) * 10;
+        rpmEl.textContent = `${val.toLocaleString('en-US')} RPM`;
+      }
+      rafId = requestAnimationFrame(updateTelemetry);
+    }
+
+    function setPageInert(isInert) {
+      const apply = () => {
+        document
+          .querySelectorAll('header, main, footer')
+          .forEach((el) => {
+            if (isInert) {
+              el.setAttribute('inert', '');
+            } else {
+              el.removeAttribute('inert');
+            }
+          });
+      };
+      if (isInert && document.readyState === 'loading') {
+        document.addEventListener(
+          'DOMContentLoaded',
+          () => {
+            if (active) apply();
+          },
+          { once: true }
+        );
+      } else {
+        apply();
+      }
+    }
+
+    function finishIntro(immediate) {
+      if (!active) return;
+      active = false;
+      clearTimers();
+      window.removeEventListener('keydown', onKeySkip);
+      overlay.classList.add('lo-go');
+      const openDelay = immediate ? 0 : 170;
+      setTimeout(() => {
+        overlay.classList.add('lo-exit');
+      }, openDelay);
+      setTimeout(() => {
+        root.classList.remove('has-intro');
+        overlay.setAttribute('aria-hidden', 'true');
+        setPageInert(false);
+        overlay.classList.remove('lo-exit', 'lo-go', 'lo-play');
+        pods.forEach((p) => p.classList.remove('lit'));
+        revs.forEach((r) => r.classList.remove('lit'));
+      }, openDelay + 420);
+    }
+
+    function startSequence() {
+      clearTimers();
+      active = true;
+      litCount = 0;
+      currentRpm = 8400;
+      lastRpmSample = 0;
+      overlay.classList.remove('lo-exit', 'lo-go', 'lo-play');
+      pods.forEach((p) => p.classList.remove('lit'));
+      revs.forEach((r) => r.classList.remove('lit'));
+
+      if (statusEl) {
+        statusEl.textContent = 'GRID READY';
+        statusEl.classList.remove('go');
+      }
+      if (timerEl) timerEl.textContent = '0.00s';
+      if (rpmEl) rpmEl.textContent = '8,400 RPM';
+
+      overlay.setAttribute('aria-hidden', 'false');
+      setPageInert(true);
+      root.classList.add('has-intro');
+      void overlay.offsetWidth;
+      overlay.classList.add('lo-play');
+
+      seqStart = performance.now();
+      rafId = requestAnimationFrame(updateTelemetry);
+      window.addEventListener('keydown', onKeySkip);
+
+      pods.forEach((pod, idx) => {
+        timers.push(
+          setTimeout(() => {
+            litCount = idx + 1;
+            pod.classList.add('lit');
+            if (revs[idx]) revs[idx].classList.add('lit');
+            if (statusEl) {
+              statusEl.textContent =
+                idx === 4 ? 'HOLD 5/5' : `LIGHTS ${idx + 1}/5`;
+            }
+            window.__f1Audio?.beep(idx);
+          }, 320 + idx * 500)
+        );
+      });
+
+      timers.push(
+        setTimeout(() => {
+          litCount = 6;
+          pods.forEach((p) => p.classList.remove('lit'));
+          revs.forEach((r) => r.classList.remove('lit'));
+          overlay.classList.add('lo-go');
+          if (statusEl) {
+            statusEl.textContent = 'LIGHTS OUT';
+            statusEl.classList.add('go');
+          }
+          window.__f1Audio?.launch();
+        }, 3050)
+      );
+
+      timers.push(setTimeout(() => finishIntro(false), 3220));
+    }
+
+    window.__replayLightsOut = function () {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      startSequence();
+    };
+
+    skipBtn?.addEventListener('click', () => {
+      window.__f1Audio?.click();
+      finishIntro(false);
+    });
+
+    if (root.classList.contains('has-intro')) {
+      startSequence();
+    }
+  })();
+</script>
+
+<style is:global>
+  .lo-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: transparent;
+    color: #f0f2f7;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  html.has-intro .lo-overlay {
+    display: flex;
+  }
+
+  html.has-intro body {
+    overflow: hidden;
+  }
+
+  /* Split-gate garage curtains */
+  .lo-curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50.5%;
+    background: #080a0f;
+    overflow: hidden;
+    will-change: transform;
+    transition: transform 380ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .lo-curtain-top {
+    top: 0;
+    border-bottom: 1px solid rgba(240, 242, 247, 0.14);
+  }
+
+  .lo-curtain-bot {
+    bottom: 0;
+    border-top: 1px solid rgba(240, 242, 247, 0.14);
+  }
+
+  .lo-overlay.lo-exit .lo-curtain-top {
+    border-bottom-color: rgba(225, 6, 0, 0.7);
+    transform: translateY(-104%);
+  }
+
+  .lo-overlay.lo-exit .lo-curtain-bot {
+    border-top-color: rgba(225, 6, 0, 0.7);
+    transform: translateY(104%);
+  }
+
+  .lo-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+        to right,
+        rgba(240, 242, 247, 0.03) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        rgba(240, 242, 247, 0.025) 1px,
+        transparent 1px
+      );
+    background-size: 64px 64px;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .lo-markers {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 24px;
+    display: flex;
+    justify-content: space-between;
+    color: rgba(154, 162, 178, 0.4);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+
+  /* Moving telemetry streaks */
+  .lo-streaks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+    transition: opacity 180ms ease;
+  }
+
+  .lo-overlay.lo-exit .lo-streaks {
+    opacity: 0;
+  }
+
+  .lo-streak {
+    position: absolute;
+    left: -30%;
+    width: 28%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(240, 242, 247, 0.28),
+      transparent
+    );
+    opacity: 0;
+  }
+
+  .lo-streak-1 {
+    top: 24%;
+  }
+
+  .lo-streak-2 {
+    top: 38%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(225, 6, 0, 0.55),
+      transparent
+    );
+  }
+
+  .lo-streak-3 {
+    top: 64%;
+  }
+
+  .lo-streak-4 {
+    top: 78%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(225, 6, 0, 0.45),
+      transparent
+    );
+  }
+
+  .lo-overlay.lo-play .lo-streak-1 {
+    animation: lo-streak-pass 1.6s linear infinite 0.1s;
+  }
+
+  .lo-overlay.lo-play .lo-streak-2 {
+    animation: lo-streak-pass 1.25s linear infinite 0.45s;
+  }
+
+  .lo-overlay.lo-play .lo-streak-3 {
+    animation: lo-streak-pass 1.85s linear infinite 0.7s;
+  }
+
+  .lo-overlay.lo-play .lo-streak-4 {
+    animation: lo-streak-pass 1.4s linear infinite 0.25s;
+  }
+
+  @keyframes lo-streak-pass {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(520%);
+      opacity: 0;
+    }
+  }
+
+  /* Center launch seam flash */
+  .lo-seam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    z-index: 3;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .lo-seam-flash {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #e10600;
+    box-shadow: 0 0 18px rgba(225, 6, 0, 0.85);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  .lo-overlay.lo-go .lo-seam-flash {
+    animation: lo-launch-sweep 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes lo-launch-sweep {
+    0% {
+      transform: scaleX(0.08);
+      opacity: 1;
+    }
+    45% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  /* Center gantry assembly */
+  .lo-center {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 100%;
+    transition: opacity 130ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lo-overlay.lo-play:not(.lo-go):not(.lo-exit) .lo-center {
+    animation: lo-center-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lo-overlay.lo-go .lo-center,
+  .lo-overlay.lo-exit .lo-center {
+    opacity: 0;
+    transform: scale(0.96);
+    pointer-events: none;
+  }
+
+  .lo-overlay.lo-exit .lo-center {
+    visibility: hidden;
+  }
+
+  @keyframes lo-center-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .lo-telemetry {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(240, 242, 247, 0.1);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lo-status {
+    color: #e10600;
+    font-weight: 500;
+  }
+
+  .lo-status.go {
+    color: #f0f2f7;
+  }
+
+  .lo-tel-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #9aa2b2;
+  }
+
+  .lo-rpm {
+    min-width: 9.5ch;
+    text-align: right;
+  }
+
+  .lo-timer {
+    color: #f0f2f7;
+    min-width: 6ch;
+    padding-left: 10px;
+    border-left: 1px solid rgba(240, 242, 247, 0.14);
+    text-align: right;
+  }
+
+  .lo-rig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .lo-beam {
+    width: 88%;
+    height: 10px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    border-top: 2px solid #2b3346;
+  }
+
+  .lo-beam span {
+    width: 2px;
+    height: 8px;
+    background: #2b3346;
+  }
+
+  .lo-gantry {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px 24px;
+    background: #0e121b;
+    border: 1px solid rgba(240, 242, 247, 0.16);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  .lo-pod {
+    width: 44px;
+    padding: 6px;
+    background: #06070a;
+    border: 1px solid #232938;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 90ms ease;
+  }
+
+  .lo-lamp {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: #1a0d10;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background-color 60ms linear, box-shadow 60ms linear;
+  }
+
+  .lo-lamp-top {
+    background: #10141e;
+  }
+
+  .lo-pod.lit {
+    border-color: rgba(225, 6, 0, 0.55);
+    transform: scale(1.05);
+  }
+
+  .lo-pod.lit .lo-lamp {
+    background: #e10600;
+    box-shadow: 0 0 18px rgba(225, 6, 0, 0.85),
+      inset 0 0 6px rgba(255, 210, 210, 0.45);
+  }
+
+  /* 5-stage RPM ramp bar */
+  .lo-rev-bar {
+    width: 100%;
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .lo-rev-bar span {
+    height: 3px;
+    background: #1b2130;
+    transition: background-color 80ms ease, box-shadow 80ms ease;
+  }
+
+  .lo-rev-bar span.lit {
+    background: #e10600;
+    box-shadow: 0 0 10px rgba(225, 6, 0, 0.65);
+  }
+
+  .lo-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .lo-brand {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #f0f2f7;
+  }
+
+  .lo-brand span {
+    color: #e10600;
+  }
+
+  .lo-sub {
+    color: #737c8f;
+    font-size: 12px;
+  }
+
+  .lo-skip {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 210;
+    height: 34px;
+    padding: 0 12px;
+    background: #0e121b;
+    border: 1px solid rgba(240, 242, 247, 0.18);
+    color: #9aa2b2;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .lo-skip span {
+    color: #737c8f;
+    margin-left: 4px;
+  }
+
+  .lo-skip:hover {
+    color: #f0f2f7;
+    border-color: rgba(240, 242, 247, 0.36);
+  }
+
+  .lo-overlay.lo-go .lo-skip,
+  .lo-overlay.lo-exit .lo-skip {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 520px) {
+    .lo-overlay {
+      padding: 16px;
+    }
+
+    .lo-markers {
+      left: 16px;
+      right: 16px;
+      top: 16px;
+    }
+
+    .lo-telemetry {
+      font-size: 11px;
+      gap: 8px;
+    }
+
+    .lo-gantry {
+      gap: 8px;
+      padding: 12px 14px;
+    }
+
+    .lo-pod {
+      width: 34px;
+      padding: 4px;
+      gap: 5px;
+    }
+
+    .lo-brand {
+      font-size: 28px;
+    }
+
+    .lo-skip {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>

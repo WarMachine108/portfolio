@@ -1,0 +1,1019 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile.js';
+import LightsOutIntro from '../components/LightsOutIntro.astro';
+
+const {
+  title = `${profile.name} — ${profile.role}`,
+  description = profile.onTrack.headline,
+  isHome = false,
+  activeSection = '',
+} = Astro.props;
+
+const navItems = [
+  { id: 'about', label: 'About', href: isHome ? '#about' : '/#about' },
+  {
+    id: 'experience',
+    label: 'Experience',
+    href: isHome ? '#experience' : '/#experience',
+  },
+  { id: 'projects', label: 'Projects', href: isHome ? '#projects' : '/#projects' },
+  { id: 'skills', label: 'Stack', href: isHome ? '#skills' : '/#skills' },
+  { id: 'contact', label: 'Contact', href: isHome ? '#contact' : '/#contact' },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/og-image.png', Astro.site)} />
+    {
+      isHome && (
+        <meta
+          name="google-site-verification"
+          content="So11lcefu8kZwRiHl-ZD84TF1aOqD9JSygvCNnNNTqE"
+        />
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script is:inline define:vars={{ isHome }}>
+      (function () {
+        const saved = localStorage.getItem('theme');
+        const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+
+        if (isHome) {
+          const reduced =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduced) {
+            const hasHash = Boolean(window.location.hash);
+            let seenIntro = false;
+            try {
+              seenIntro = sessionStorage.getItem('f1-intro-seen') === '1';
+            } catch (e) {}
+            if (!seenIntro && !hasHash) {
+              document.documentElement.classList.add('has-intro');
+              try {
+                sessionStorage.setItem('f1-intro-seen', '1');
+              } catch (e) {}
+            }
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    {isHome && <LightsOutIntro />}
+
+    <header class="site-header no-print">
+      <div class="wrap header-inner">
+        <div class="header-left">
+          <a href="/" class="brand" aria-label="Tanmay Agarwal Home">
+            Tanmay<span class="brand-dot">.</span>
+          </a>
+          <span class="ist-clock mono" id="ist-clock" aria-label="Local time (IST)">
+            --:--:-- IST
+          </span>
+        </div>
+
+        <nav class="site-nav" aria-label="Section navigation">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                class="nav-link"
+                data-section-link={item.id}
+                aria-current={activeSection === item.id ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="header-right">
+          <a
+            href="/resume"
+            data-astro-prefetch="load"
+            class="nav-link header-resume"
+            aria-current={activeSection === 'resume' ? 'true' : undefined}
+          >
+            Resume
+          </a>
+          <button
+            id="sfx-toggle"
+            type="button"
+            class="theme-btn sfx-btn chamfer-sm"
+            aria-pressed="true"
+            aria-label="Mute F1 sound effects"
+            title="Toggle F1 sound effects"
+          >
+            <svg
+              class="sfx-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 6H5.5L9.5 2.75V13.25L5.5 10H2.5V6Z"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linejoin="round"
+              />
+              <path
+                class="sfx-wave"
+                d="M11.75 5.25C12.55 6.05 13 7 13 8C13 9 12.55 9.95 11.75 10.75"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="sfx-label" id="sfx-toggle-label">SFX</span>
+          </button>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="theme-btn chamfer-sm"
+            aria-label="Toggle dark and light theme"
+          >
+            <span id="theme-toggle-label">Light</span>
+          </button>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="menu-btn chamfer-sm"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            aria-label="Open navigation menu"
+          >
+            <svg
+              class="menu-icon"
+              width="14"
+              height="10"
+              viewBox="0 0 14 10"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect y="1" width="14" height="1.5" fill="currentColor" />
+              <rect y="7" width="14" height="1.5" fill="currentColor" />
+            </svg>
+            <span id="mobile-menu-label">Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+        <div class="wrap mobile-drawer-inner">
+          <div class="mobile-drawer-meta mono">
+            <span>Navigation</span>
+            <span id="ist-clock-mobile" aria-label="Local time (IST)">
+              --:--:-- IST
+            </span>
+          </div>
+
+          <nav class="mobile-nav" aria-label="Mobile navigation">
+            {
+              navItems.map((item, idx) => (
+                <a
+                  href={item.href}
+                  class="mobile-nav-link"
+                  data-section-link={item.id}
+                  data-mobile-nav-link
+                  aria-current={activeSection === item.id ? 'true' : undefined}
+                >
+                  <span class="mobile-nav-num mono">0{idx + 1}</span>
+                  <span class="mobile-nav-label">{item.label}</span>
+                </a>
+              ))
+            }
+            <a
+              href="/resume"
+              class="mobile-nav-link mobile-nav-resume"
+              data-mobile-nav-link
+              aria-current={activeSection === 'resume' ? 'true' : undefined}
+            >
+              <span class="mobile-nav-num mono">CV</span>
+              <span class="mobile-nav-label">Resume</span>
+              <span class="mobile-nav-hint mono">Print-ready →</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer no-print">
+      <div class="wrap footer-inner">
+        <span class="mono footer-note">
+          {profile.name} · Astro + Markdown
+        </span>
+        <div class="footer-actions">
+          {
+            isHome && (
+              <button
+                id="replay-intro-btn"
+                type="button"
+                class="footer-link footer-btn"
+              >
+                Lights Out
+              </button>
+            )
+          }
+          <a href="#top" class="footer-link">Top</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        // Synthesized Web Audio F1 sound engine (no external audio assets)
+        const sfxBtn = document.getElementById('sfx-toggle');
+        const sfxLabel = document.getElementById('sfx-toggle-label');
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let sfxEnabled = localStorage.getItem('f1-sfx') !== 'off';
+
+        function syncSfxUI() {
+          if (sfxBtn) {
+            sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+            sfxBtn.setAttribute(
+              'aria-label',
+              sfxEnabled ? 'Mute F1 sound effects' : 'Enable F1 sound effects'
+            );
+            sfxBtn.classList.toggle('is-muted', !sfxEnabled);
+          }
+          if (sfxLabel) {
+            sfxLabel.textContent = sfxEnabled ? 'SFX' : 'Muted';
+          }
+        }
+
+        function ensureAudio() {
+          if (!sfxEnabled || !AudioCtx) return null;
+          if (!audioCtx) {
+            try {
+              audioCtx = new AudioCtx();
+            } catch (e) {
+              return null;
+            }
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function unlockAudio() {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          } else if (!audioCtx && sfxEnabled && AudioCtx) {
+            try {
+              audioCtx = new AudioCtx();
+              if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+              }
+            } catch (e) {}
+          }
+        }
+
+        window.addEventListener('pointerdown', unlockAudio, { passive: true });
+        window.addEventListener('keydown', unlockAudio, { passive: true });
+
+        window.__f1Audio = {
+          isEnabled: () => sfxEnabled,
+          beep(idx) {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const freq = 880 + (idx || 0) * 18;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          },
+          launch() {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+
+            // Dual detuned F1 rev + upshift drop
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(520, now);
+            filter.frequency.exponentialRampToValueAtTime(2600, now + 0.22);
+            filter.frequency.exponentialRampToValueAtTime(900, now + 0.48);
+
+            const revGain = ctx.createGain();
+            revGain.gain.setValueAtTime(0.0001, now);
+            revGain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+            revGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+            [115, 173].forEach((baseFreq) => {
+              const osc = ctx.createOscillator();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(baseFreq, now);
+              osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.9, now + 0.22);
+              osc.frequency.setValueAtTime(baseFreq * 1.95, now + 0.23);
+              osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.48);
+              osc.connect(filter);
+              osc.start(now);
+              osc.stop(now + 0.5);
+            });
+
+            filter.connect(revGain);
+            revGain.connect(ctx.destination);
+
+            // Air-shutter whoosh
+            const bufSize = Math.floor(ctx.sampleRate * 0.34);
+            const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) {
+              ch[i] = Math.random() * 2 - 1;
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(700, now);
+            bp.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
+            bp.Q.value = 1.4;
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.0001, now);
+            nGain.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
+            nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+            noise.connect(bp);
+            bp.connect(nGain);
+            nGain.connect(ctx.destination);
+            noise.start(now);
+          },
+          click() {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1320, now);
+            osc.frequency.exponentialRampToValueAtTime(1880, now + 0.022);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.042, now + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.036);
+          },
+          shift(mode) {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            if (mode === 'light') {
+              osc.frequency.setValueAtTime(440, now);
+              osc.frequency.setValueAtTime(660, now + 0.035);
+            } else {
+              osc.frequency.setValueAtTime(560, now);
+              osc.frequency.setValueAtTime(380, now + 0.035);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.05, now + 0.004);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          },
+          key() {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(920, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.018, now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.016);
+          },
+          ack(ok) {
+            const ctx = ensureAudio();
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = ok ? 'triangle' : 'sawtooth';
+            if (ok) {
+              osc.frequency.setValueAtTime(780, now);
+              osc.frequency.setValueAtTime(1180, now + 0.035);
+            } else {
+              osc.frequency.setValueAtTime(210, now);
+              osc.frequency.exponentialRampToValueAtTime(145, now + 0.09);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(ok ? 0.048 : 0.04, now + 0.004);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          },
+        };
+
+        syncSfxUI();
+
+        sfxBtn?.addEventListener('click', () => {
+          sfxEnabled = !sfxEnabled;
+          localStorage.setItem('f1-sfx', sfxEnabled ? 'on' : 'off');
+          syncSfxUI();
+          if (sfxEnabled) {
+            ensureAudio();
+            window.__f1Audio.shift('light');
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          const target = e.target && e.target.closest ? e.target.closest('a, button') : null;
+          if (!target) return;
+          if (
+            target.id === 'theme-toggle' ||
+            target.id === 'sfx-toggle' ||
+            target.id === 'lo-skip' ||
+            target.id === 'copy-email-btn' ||
+            target.hasAttribute('data-mode-btn') ||
+            target.hasAttribute('data-pt-cmd')
+          ) {
+            return;
+          }
+          window.__f1Audio?.click();
+        });
+
+        const toggleBtn = document.getElementById('theme-toggle');
+        const toggleLabel = document.getElementById('theme-toggle-label');
+
+        function syncThemeUI(theme) {
+          if (toggleLabel) {
+            toggleLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute(
+              'aria-label',
+              theme === 'dark'
+                ? 'Switch to Porsche GT Silver light mode'
+                : 'Switch to Red Bull Night dark mode'
+            );
+          }
+        }
+
+        window.__setTheme = function (theme) {
+          const next = theme === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncThemeUI(next);
+          return next;
+        };
+
+        syncThemeUI(
+          document.documentElement.getAttribute('data-theme') || 'dark'
+        );
+
+        toggleBtn?.addEventListener('click', () => {
+          const active =
+            document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = window.__setTheme(active === 'dark' ? 'light' : 'dark');
+          window.__f1Audio?.shift(next);
+        });
+
+        const clockEl = document.getElementById('ist-clock');
+        const mobileClockEl = document.getElementById('ist-clock-mobile');
+        if (clockEl || mobileClockEl) {
+          const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+          const tick = () => {
+            const val = `${fmt.format(new Date())} IST`;
+            if (clockEl) clockEl.textContent = val;
+            if (mobileClockEl) mobileClockEl.textContent = val;
+          };
+          tick();
+          setInterval(tick, 1000);
+        }
+
+        const headerEl = document.querySelector('.site-header');
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const menuLabel = document.getElementById('mobile-menu-label');
+        const drawerEl = document.getElementById('mobile-nav-drawer');
+
+        function setMenuOpen(open, restoreFocus) {
+          if (!menuBtn || !drawerEl) return;
+          drawerEl.hidden = !open;
+          menuBtn.setAttribute('aria-expanded', String(open));
+          menuBtn.setAttribute(
+            'aria-label',
+            open ? 'Close navigation menu' : 'Open navigation menu'
+          );
+          if (menuLabel) menuLabel.textContent = open ? 'Close' : 'Menu';
+          if (!open && restoreFocus) menuBtn.focus();
+        }
+
+        menuBtn?.addEventListener('click', () => {
+          const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!isOpen, false);
+        });
+
+        drawerEl
+          ?.querySelectorAll('[data-mobile-nav-link]')
+          .forEach((link) => {
+            link.addEventListener('click', () => setMenuOpen(false, false));
+          });
+
+        document.addEventListener('click', (e) => {
+          if (!drawerEl || drawerEl.hidden) return;
+          if (headerEl && !headerEl.contains(e.target)) {
+            setMenuOpen(false, false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && drawerEl && !drawerEl.hidden) {
+            setMenuOpen(false, true);
+          }
+        });
+
+        if (window.matchMedia) {
+          const desktopMq = window.matchMedia('(min-width: 761px)');
+          const handleResizeMq = (ev) => {
+            if (ev.matches) setMenuOpen(false, false);
+          };
+          if (desktopMq.addEventListener) {
+            desktopMq.addEventListener('change', handleResizeMq);
+          }
+        }
+
+        const replayBtn = document.getElementById('replay-intro-btn');
+        replayBtn?.addEventListener('click', () => {
+          if (window.__replayLightsOut) window.__replayLightsOut();
+        });
+      })();
+    </script>
+
+    {
+      isHome && (
+        <script is:inline>
+          (function () {
+            const links = Array.from(
+              document.querySelectorAll('[data-section-link]')
+            );
+            const sections = links
+              .map((link) => {
+                const id = link.getAttribute('data-section-link');
+                const el = id ? document.getElementById(id) : null;
+                return el ? { id, el, link } : null;
+              })
+              .filter(Boolean);
+
+            if (!sections.length) return;
+
+            function setActive(activeId) {
+              sections.forEach(({ id, link }) => {
+                if (id === activeId) link.setAttribute('aria-current', 'true');
+                else link.removeAttribute('aria-current');
+              });
+            }
+
+            const observer = new IntersectionObserver(
+              (entries) => {
+                const visible = entries
+                  .filter((e) => e.isIntersecting)
+                  .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+                if (visible.length > 0) setActive(visible[0].target.id);
+              },
+              {
+                rootMargin: '-28% 0px -52% 0px',
+                threshold: [0.05, 0.25, 0.5],
+              }
+            );
+
+            new Set(sections.map(({ el }) => el)).forEach((el) =>
+              observer.observe(el)
+            );
+
+            window.addEventListener(
+              'scroll',
+              () => {
+                if (window.scrollY < 140) {
+                  setActive('');
+                  return;
+                }
+                if (
+                  window.innerHeight + window.scrollY >=
+                  document.documentElement.scrollHeight - 40
+                ) {
+                  setActive('contact');
+                }
+              },
+              { passive: true }
+            );
+          })();
+        </script>
+      )
+    }
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: 64px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .brand-dot {
+    color: var(--accent-text);
+  }
+
+  .ist-clock {
+    color: var(--dim);
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 4px 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 140ms var(--ease);
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+  }
+
+  .nav-link[aria-current='true'] {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .nav-link[aria-current='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .theme-btn {
+    height: 32px;
+    padding: 0 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .theme-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .sfx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text);
+  }
+
+  .sfx-btn.is-muted {
+    color: var(--dim);
+  }
+
+  .sfx-btn.is-muted .sfx-wave {
+    opacity: 0.22;
+  }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .menu-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .menu-btn[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 59;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .mobile-drawer-inner {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .mobile-drawer-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--dim);
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 15px;
+    transition: color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+
+  .mobile-nav-link:last-child {
+    border-bottom: none;
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--text);
+  }
+
+  .mobile-nav-num {
+    min-width: 24px;
+    color: var(--dim);
+  }
+
+  .mobile-nav-label {
+    font-weight: 500;
+  }
+
+  .mobile-nav-hint {
+    margin-left: auto;
+    color: var(--dim);
+  }
+
+  .mobile-nav-link[aria-current='true'] {
+    color: var(--text);
+    padding-left: 12px;
+    border-left: 2px solid var(--accent);
+    background: var(--bg-elevated);
+  }
+
+  .mobile-nav-link[aria-current='true'] .mobile-nav-num {
+    color: var(--accent-text);
+  }
+
+  .site-footer {
+    margin-top: 32px;
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-note {
+    color: var(--dim);
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .footer-link {
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 140ms var(--ease);
+  }
+
+  .footer-link:hover {
+    color: var(--text);
+  }
+
+  .footer-btn {
+    padding: 0;
+    background: transparent;
+    border: none;
+    font-family: var(--font-sans);
+    cursor: pointer;
+  }
+
+  @media (max-width: 960px) {
+    .ist-clock {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .site-nav {
+      display: none;
+    }
+
+    .header-right {
+      gap: 8px;
+    }
+
+    .header-resume {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 4px;
+    }
+
+    .theme-btn {
+      height: 36px;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .sfx-label {
+      display: none;
+    }
+
+    .sfx-btn {
+      width: 34px;
+      padding: 0;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .header-inner {
+      gap: 6px;
+    }
+
+    .header-right {
+      gap: 5px;
+    }
+
+    .header-resume {
+      font-size: 12.5px;
+      padding: 0;
+    }
+
+    .sfx-btn {
+      width: 30px;
+      padding: 0;
+    }
+
+    .theme-btn:not(.sfx-btn),
+    .menu-btn {
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .menu-btn {
+      gap: 5px;
+    }
+  }
+
+  @media (min-width: 761px) {
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,1049 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FrontTerminal from '../components/FrontTerminal.astro';
+import { profile } from '../data/profile.js';
+
+const entries = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
+---
+
+<BaseLayout
+  title={`${profile.name} — ${profile.role}`}
+  description={profile.onTrack.headline}
+  isHome={true}
+>
+  <div id="top"></div>
+
+  <!-- HERO + THEME-ADAPTIVE PORTRAIT -->
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="hero-status-row">
+          <span class="hero-availability mono">
+            <span class="avail-dot" aria-hidden="true"></span>
+            Open to internships
+          </span>
+        </div>
+
+        <h1 class="hero-name">
+          Tanmay <span>Agarwal</span>
+        </h1>
+
+        <p class="hero-sub">{profile.role}</p>
+
+        <!-- On-track / Off-track Self-Reveal -->
+        <div class="chamfer-shell identity-shell">
+          <div class="chamfer-inner identity-inner">
+            <div class="id-topbar">
+              <div class="id-tabs" role="tablist" aria-label="Identity mode">
+                <button
+                  type="button"
+                  class="id-tab chamfer-sm"
+                  role="tab"
+                  id="tab-on"
+                  aria-controls="mode-on"
+                  aria-selected="true"
+                  data-mode-btn="on"
+                >
+                  On-track
+                </button>
+                <button
+                  type="button"
+                  class="id-tab chamfer-sm"
+                  role="tab"
+                  id="tab-off"
+                  aria-controls="mode-off"
+                  aria-selected="false"
+                  data-mode-btn="off"
+                >
+                  Off-track
+                </button>
+              </div>
+              <span id="id-mode-tag" class="id-tag mono">Engineering</span>
+            </div>
+
+            <div id="mode-on" class="id-body" role="tabpanel" aria-labelledby="tab-on">
+              <p class="id-headline">{profile.onTrack.headline}</p>
+              <div class="id-specs">
+                {
+                  profile.onTrack.specs.map((spec) => (
+                    <div class="id-spec">
+                      <span class="spec-k mono">{spec.key}</span>
+                      <span class="spec-v">{spec.val}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div id="mode-off" class="id-body" role="tabpanel" aria-labelledby="tab-off" hidden>
+              <p class="id-headline">{profile.offTrack.headline}</p>
+              <div class="id-specs">
+                {
+                  profile.offTrack.specs.map((spec) => (
+                    <div class="id-spec">
+                      <span class="spec-k mono">{spec.key}</span>
+                      <span class="spec-v">{spec.val}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="hero-photo-wrap">
+        <div class="chamfer-shell photo-shell">
+          <div class="chamfer-inner photo-inner">
+            <img
+              src="/images/tanmay.jpg"
+              alt="Tanmay Agarwal portrait"
+              class="hero-photo"
+              loading="eager"
+            />
+            <div class="photo-vignette" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption class="photo-cap mono">
+          <span>{profile.name}</span>
+          <span class="photo-hint">Hover for color</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- FRONT-PAGE PIT-WALL TERMINAL -->
+  <FrontTerminal />
+
+  <!-- 01 About -->
+  <section id="about" class="sec wrap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <span class="sec-name">About</span>
+      <span class="sec-rule"></span>
+    </div>
+
+    <div class="about-card chamfer-shell">
+      <div class="chamfer-inner about-card-inner">
+        <p class="about-copy">
+          I enjoy building logical, clean software and figuring out how systems
+          work beneath the surface. As an intern, I like taking ownership of a
+          real piece of a product, picking up unfamiliar tools quickly, and
+          learning from experienced engineers while getting sharper at
+          explaining and reviewing technical decisions.
+        </p>
+
+        <dl class="about-meta-row">
+          <div class="about-meta-item">
+            <dt class="fact-k mono">Education</dt>
+            <dd class="fact-v">
+              Integrated Dual Degree in CS, JIIT Noida (2024–2029)
+            </dd>
+          </div>
+          <div class="about-meta-item">
+            <dt class="fact-k mono">Exploring</dt>
+            <dd class="fact-v">
+              Systems Programming · Machine Learning · Web Development
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Experience -->
+  <section id="experience" class="sec wrap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <span class="sec-name">Experience</span>
+      <span class="sec-rule"></span>
+    </div>
+
+    <h2 class="sec-title">
+      Data <span>pipelines</span> &amp; leadership
+    </h2>
+
+    <div class="tower-list">
+      {
+        profile.experience.map((exp, idx) => (
+          <article class="tower-row">
+            <div class="tower-pos mono">0{idx + 1}</div>
+            <div class="tower-main">
+              <div class="tower-top">
+                <h3 class="tower-title">{exp.company}</h3>
+                <span class="tower-period mono">
+                  {exp.role} · {exp.period}
+                </span>
+              </div>
+              <p class="tower-desc">{exp.summary}</p>
+              <div class="tower-bottom">
+                <span class="tower-stack mono">{exp.stack.join(' · ')}</span>
+                <a href={`/projects/${exp.slug}`} class="tower-link">
+                  Open write-up →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="leadership-strip">
+      <div class="leadership-label mono">Leadership &amp; community</div>
+      <div class="leadership-grid">
+        {
+          profile.leadership.map((item) => (
+            <div class="leadership-card">
+              <div class="leadership-top">
+                <h3 class="leadership-org">{item.org}</h3>
+                <span class="leadership-period mono">{item.period}</span>
+              </div>
+              <div class="leadership-role">{item.role}</div>
+              <p class="leadership-desc">{item.summary}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Projects -->
+  <section id="projects" class="sec wrap">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <span class="sec-name">Projects</span>
+      <span class="sec-rule"></span>
+    </div>
+
+    <h2 class="sec-title">
+      Engineering <span>garage</span> &amp; debriefs
+    </h2>
+
+    <div class="tower-list">
+      {
+        projectEntries.map((entry, idx) => (
+          <a href={`/projects/${entry.id}`} class="tower-row tower-clickable">
+            <div class="tower-pos mono">0{idx + 1}</div>
+            <div class="tower-main">
+              <div class="tower-top">
+                <h3 class="tower-title">{entry.data.title}</h3>
+                <span class="tower-period mono">{entry.data.category}</span>
+              </div>
+              <p class="tower-desc">{entry.data.summary}</p>
+              <div class="tower-bottom">
+                <span class="tower-stack mono">
+                  {entry.data.stack.join(' · ')}
+                </span>
+                <span class="tower-link">
+                  {profile.demoVideos[entry.id] ? 'Watch demo & debrief →' : 'Read debrief →'}
+                </span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 04 Stack -->
+  <section id="skills" class="sec wrap">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <span class="sec-name">Stack</span>
+      <span class="sec-rule"></span>
+    </div>
+
+    <h2 class="sec-title">
+      Technical <span>specs</span>
+    </h2>
+
+    <dl class="spec-table">
+      {
+        profile.skills.map((group) => (
+          <div class="spec-row">
+            <dt class="spec-row-cat mono">{group.category}</dt>
+            <dd class="spec-row-items">
+              {group.items.map((item) => (
+                <span class="spec-chip chamfer-sm">{item}</span>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- 05 Contact -->
+  <section id="contact" class="sec wrap">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <span class="sec-name">Contact</span>
+      <span class="sec-rule"></span>
+    </div>
+
+    <h2 class="sec-title">
+      Get in <span>touch</span>
+    </h2>
+
+    <div class="contact-email-row">
+      <a href={`mailto:${profile.email}`} class="contact-email">
+        {profile.email}
+      </a>
+      <button
+        id="copy-email-btn"
+        type="button"
+        class="copy-btn chamfer-sm"
+        data-email={profile.email}
+      >
+        Copy email
+      </button>
+    </div>
+
+    <div class="contact-table">
+      <div class="c-row">
+        <span class="c-k mono">Location</span>
+        <span>{profile.location}</span>
+      </div>
+      <a
+        href={profile.github.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="c-row c-link"
+      >
+        <span class="c-k mono">GitHub</span>
+        <span>{profile.github.label} ↗</span>
+      </a>
+      <a
+        href={profile.linkedin.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="c-row c-link"
+      >
+        <span class="c-k mono">LinkedIn</span>
+        <span>{profile.linkedin.label} ↗</span>
+      </a>
+      <a href="/resume" data-astro-prefetch="hover" class="c-row c-link">
+        <span class="c-k mono">Resume</span>
+        <span>/resume (A4 print-ready) →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const modeButtons = Array.from(document.querySelectorAll('[data-mode-btn]'));
+    const modeOn = document.getElementById('mode-on');
+    const modeOff = document.getElementById('mode-off');
+    const modeTag = document.getElementById('id-mode-tag');
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode-btn');
+        const isOff = mode === 'off';
+
+        modeButtons.forEach((b) => {
+          b.setAttribute(
+            'aria-selected',
+            String(b.getAttribute('data-mode-btn') === mode)
+          );
+        });
+
+        if (modeOn) modeOn.hidden = isOff;
+        if (modeOff) modeOff.hidden = !isOff;
+        if (modeTag) {
+          modeTag.textContent = isOff ? 'Downtime' : 'Engineering';
+        }
+        window.__f1Audio?.click();
+      });
+    });
+
+    const copyBtn = document.getElementById('copy-email-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const email = copyBtn.getAttribute('data-email');
+        if (!email) return;
+
+        const onCopied = () => {
+          window.__f1Audio?.ack(true);
+          copyBtn.textContent = 'Copied ✓';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy email';
+          }, 1500);
+        };
+
+        const onFail = () => {
+          window.__f1Audio?.ack(false);
+          copyBtn.textContent = 'Copy failed';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy email';
+          }, 1500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(onCopied).catch(() => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = email;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              ok ? onCopied() : onFail();
+            } catch (e) {
+              onFail();
+            }
+          });
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            ok ? onCopied() : onFail();
+          } catch (e) {
+            onFail();
+          }
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .hero {
+    padding-top: 32px;
+    padding-bottom: 24px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 32px;
+    align-items: end;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .hero-eyebrow {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+
+  .hero-status-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 8px;
+  }
+
+  .hero-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text);
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elevated);
+  }
+
+  .avail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #22c55e;
+  }
+
+  .hero-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(44px, 7.5vw, 72px);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-name span {
+    color: var(--accent-text);
+  }
+
+  .hero-sub {
+    margin: 12px 0 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--muted);
+  }
+
+  /* On-track / Off-track card */
+  .identity-shell {
+    margin-top: 20px;
+  }
+
+  .identity-inner {
+    padding: 16px 20px;
+  }
+
+  .id-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .id-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .id-tab {
+    height: 32px;
+    padding: 0 12px;
+    border: none;
+    background: var(--bg);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+
+  .id-tab[aria-selected='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .id-tab[aria-selected='false']:hover {
+    color: var(--text);
+    background: var(--bg-hover);
+  }
+
+  .id-tag {
+    color: var(--dim);
+  }
+
+  .id-body[hidden] {
+    display: none;
+  }
+
+  .id-headline {
+    margin: 16px 0;
+    max-width: 64ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .id-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .id-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .spec-k {
+    color: var(--dim);
+  }
+
+  .spec-v {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+
+  /* Theme-adaptive portrait */
+  .hero-photo-wrap {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .photo-shell {
+    width: 100%;
+  }
+
+  .photo-inner {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  :root[data-theme='light'] .photo-inner {
+    padding: 4px;
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 47% 22%;
+    transform: scale(1.24);
+    transform-origin: 47% 26%;
+    transition: filter 160ms var(--ease);
+  }
+
+  :root[data-theme='dark'] .hero-photo {
+    filter: grayscale(100%) contrast(1.12) brightness(0.9);
+  }
+
+  :root[data-theme='light'] .hero-photo {
+    filter: grayscale(100%) contrast(1.04) brightness(1.08);
+  }
+
+  .photo-shell:hover .hero-photo {
+    filter: grayscale(0%) contrast(1.03) brightness(1);
+  }
+
+  .photo-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 160ms var(--ease);
+  }
+
+  :root[data-theme='dark'] .photo-vignette {
+    background: radial-gradient(
+      circle at 48% 36%,
+      transparent 52%,
+      rgba(8, 10, 15, 0.72) 100%
+    );
+  }
+
+  :root[data-theme='light'] .photo-vignette {
+    background: radial-gradient(
+      circle at 48% 36%,
+      transparent 60%,
+      rgba(216, 219, 226, 0.4) 100%
+    );
+  }
+
+  .photo-shell:hover .photo-vignette {
+    opacity: 0.25;
+  }
+
+  .photo-cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--dim);
+  }
+
+  /* 01 About */
+  .about-card-inner {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .about-copy {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    max-width: 72ch;
+  }
+
+  .about-meta-row {
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .about-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fact-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fact-k {
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+
+  .fact-v {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* 02 & 03 Quiet Timing Rows */
+  .tower-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+  }
+
+  .tower-row {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    transition: background-color 140ms var(--ease);
+  }
+
+  .tower-row:hover {
+    background: var(--bg-elevated);
+  }
+
+  .tower-pos {
+    padding-top: 4px;
+    color: var(--dim);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .tower-row:hover .tower-pos {
+    color: var(--accent-text);
+  }
+
+  .tower-main {
+    min-width: 0;
+  }
+
+  .tower-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .tower-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .tower-period {
+    color: var(--dim);
+  }
+
+  .tower-desc {
+    margin: 8px 0 12px;
+    max-width: 72ch;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .tower-bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .tower-stack {
+    color: var(--dim);
+  }
+
+  .tower-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+
+  .tower-clickable:hover .tower-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .leadership-strip {
+    margin-top: 24px;
+  }
+
+  .leadership-label {
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+
+  .leadership-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .leadership-card {
+    padding: 16px 20px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+  }
+
+  .leadership-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .leadership-org {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .leadership-period {
+    color: var(--dim);
+  }
+
+  .leadership-role {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .leadership-desc {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* 04 Stack Datasheet Table */
+  .spec-table {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: 192px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .spec-row-cat {
+    color: var(--muted);
+  }
+
+  .spec-row-items {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spec-chip {
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text);
+  }
+
+  .edu-strip {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .edu-k {
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+
+  .edu-deg {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .edu-inst {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .edu-period {
+    color: var(--dim);
+  }
+
+  /* 05 Contact */
+  .contact-email-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .contact-email {
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 4px;
+    word-break: break-all;
+  }
+
+  .contact-email:hover {
+    color: var(--accent-text);
+  }
+
+  .copy-btn {
+    height: 36px;
+    padding: 0 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .contact-table {
+    border-top: 1px solid var(--line);
+  }
+
+  .c-row {
+    display: grid;
+    grid-template-columns: 144px 1fr;
+    gap: 16px;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+    font-size: 14px;
+  }
+
+  .c-k {
+    color: var(--dim);
+  }
+
+  .c-link {
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+
+  .c-link:hover {
+    background: var(--bg-elevated);
+    color: var(--accent-text);
+  }
+
+  /* Touch screens can't hover, so show the portrait in color */
+  @media (hover: none) {
+    :root[data-theme] .hero-photo {
+      filter: none;
+    }
+
+    .photo-hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .hero-photo-wrap {
+      max-width: 240px;
+    }
+
+    .about-layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .id-specs,
+    .leadership-grid,
+    .spec-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tower-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 16px 8px;
+    }
+
+    .c-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .c-link {
+      overflow-wrap: anywhere;
+    }
+
+    .identity-inner {
+      padding: 14px 16px;
+    }
+
+    .id-tab {
+      height: 36px;
+    }
+
+    .copy-btn {
+      height: 40px;
+    }
+  }
+</style>

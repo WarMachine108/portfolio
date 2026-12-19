@@ -1,0 +1,320 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile.js';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: index > 0 ? entries[index - 1] : null,
+      next: index < entries.length - 1 ? entries[index + 1] : null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const demo = profile.demoVideos[entry.id] ?? null;
+const isExperience = entry.id === 'axentra-os';
+---
+
+<BaseLayout
+  title={`${entry.data.title} — ${profile.name}`}
+  description={entry.data.summary}
+  activeSection={isExperience ? 'experience' : 'projects'}
+>
+  <article class="wrap-narrow article-wrap">
+    <div class="article-top">
+      <a href={isExperience ? '/#experience' : '/#projects'} class="back-link">
+        {isExperience ? '← Back to experience' : '← Back to projects'}
+      </a>
+      <span class="article-cat mono">
+        {entry.data.category} · {entry.data.period}
+      </span>
+    </div>
+
+    <header class="article-header">
+      <h1 class="article-title">{entry.data.title}</h1>
+      <p class="article-subtitle">{entry.data.subtitle}</p>
+
+      <div class="article-meta">
+        <span class="stack-line mono">{entry.data.stack.join(' · ')}</span>
+        {
+          entry.data.repoUrl && (
+            <a
+              href={entry.data.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="repo-link"
+            >
+              GitHub ↗
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      demo && (
+        <section class="demo-card chamfer-shell" aria-label="Demo recording">
+          <div class="chamfer-inner demo-inner">
+            <div class="demo-head">
+              <div class="demo-title-row">
+                <span class="demo-dot" aria-hidden="true"></span>
+                <span class="demo-label mono">DEMO RECORDING</span>
+              </div>
+            </div>
+            <div class="demo-frame">
+              <video
+                src={demo.src}
+                poster={demo.poster}
+                controls
+                playsinline
+                preload="none"
+                class="demo-video"
+              >
+                Your browser does not support embedded video.{' '}
+                <a href={demo.src}>Download MP4</a>
+              </video>
+            </div>
+            <p class="demo-caption">{demo.caption}</p>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="prose article-body">
+      <Content />
+    </div>
+
+    <nav class="article-pager" aria-label="Project navigation">
+      {
+        prev ? (
+          <a href={`/projects/${prev.id}`} class="pager-link">
+            <span class="pager-dir mono">← Previous</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={`/projects/${next.id}`} class="pager-link pager-next">
+            <span class="pager-dir mono">Next →</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-wrap {
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .article-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .back-link {
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 140ms var(--ease);
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  .article-cat {
+    color: var(--dim);
+  }
+
+  .article-header {
+    padding: 20px 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+  }
+
+  .article-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+
+  .article-subtitle {
+    margin: 12px 0 16px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack-line {
+    color: var(--muted);
+  }
+
+  .repo-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .article-body {
+    padding-top: 12px;
+  }
+
+  .demo-card {
+    margin-top: 20px;
+  }
+
+  .demo-inner {
+    padding: 16px 18px;
+  }
+
+  .demo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .demo-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .demo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .demo-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .demo-frame {
+    background: #000;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .demo-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 520px;
+    background: #000;
+  }
+
+  .demo-caption {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .article-pager {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    min-width: 200px;
+    transition: border-color 140ms var(--ease);
+  }
+
+  .pager-link:hover {
+    border-color: var(--accent);
+  }
+
+  .pager-next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .pager-dir {
+    color: var(--dim);
+  }
+
+  .pager-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 560px) {
+    .article-wrap {
+      padding-top: 24px;
+      padding-bottom: 36px;
+    }
+
+    .article-header {
+      padding: 16px;
+    }
+
+    .stack-line {
+      overflow-wrap: anywhere;
+    }
+
+    .article-pager {
+      flex-direction: column;
+    }
+
+    .pager-link {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .pager-next {
+      margin-left: 0;
+      text-align: left;
+    }
+  }
+</style>

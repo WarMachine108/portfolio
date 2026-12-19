@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile.js';
+---
+
+<BaseLayout
+  title={`Resume — ${profile.name}`}
+  description={`Resume of ${profile.name}: ${profile.role}`}
+  activeSection="resume"
+>
+  <div class="wrap-narrow resume-wrap">
+    <div class="resume-toolbar no-print">
+      <a href="/" class="back-link">← Back to portfolio</a>
+      <a
+        href="/Tanmay_Agarwal_Resume.pdf"
+        download="Tanmay_Agarwal_Resume.pdf"
+        class="print-btn chamfer-sm"
+      >
+        Download Resume PDF
+      </a>
+    </div>
+
+    <article class="resume-sheet">
+      <header class="r-head">
+        <h1 class="r-name">
+          Tanmay <span>Agarwal</span>
+        </h1>
+        <p class="r-contact mono">
+          <span>{profile.location}</span>
+          <span>·</span>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <span>·</span>
+          <a href={profile.linkedin.url} target="_blank" rel="noopener noreferrer">
+            {profile.linkedin.label}
+          </a>
+          <span>·</span>
+          <a href={profile.github.url} target="_blank" rel="noopener noreferrer">
+            {profile.github.label}
+          </a>
+        </p>
+      </header>
+
+      <section class="r-section">
+        <h2 class="r-h2 mono">Education</h2>
+        <div class="r-row">
+          <div>
+            <strong>{profile.education.degree}</strong>
+            <div class="r-sub">{profile.education.institution}</div>
+          </div>
+          <span class="r-date mono">{profile.education.period}</span>
+        </div>
+      </section>
+
+      <section class="r-section">
+        <h2 class="r-h2 mono">Technical Skills</h2>
+        <div class="r-skills">
+          {
+            profile.skills.map((group) => (
+              <div>
+                <strong>{group.category}:</strong> {group.items.join(', ')}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="r-section">
+        <h2 class="r-h2 mono">Experience</h2>
+        {
+          profile.experience.map((exp) => (
+            <div class="r-entry">
+              <div class="r-row">
+                <div>
+                  <a href={`/projects/${exp.slug}`} class="r-entry-link">
+                    <strong>{exp.role}</strong>
+                  </a>
+                  <span class="r-stack"> · {exp.company}</span>
+                  <span class="r-stack mono"> · {exp.stack.join(', ')}</span>
+                </div>
+                <span class="r-date mono">{exp.period}</span>
+              </div>
+              <ul class="r-bullets">
+                {exp.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="r-section">
+        <h2 class="r-h2 mono">Projects</h2>
+        {
+          profile.projects.map((proj) => (
+            <div class="r-entry">
+              <div class="r-row">
+                <div>
+                  <a href={`/projects/${proj.slug}`} class="r-entry-link">
+                    <strong>{proj.title}</strong>
+                  </a>
+                  <span class="r-stack mono"> · {proj.stack.join(', ')}</span>
+                </div>
+                <a
+                  href={proj.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="r-date mono"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+              <ul class="r-bullets">
+                {proj.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="r-section">
+        <h2 class="r-h2 mono">Leadership and Activities</h2>
+        {
+          profile.leadership.map((item) => (
+            <div class="r-entry">
+              <div class="r-row">
+                <div>
+                  <strong>{item.role}</strong>
+                  <span class="r-stack"> · {item.org}</span>
+                </div>
+                <span class="r-date mono">{item.period}</span>
+              </div>
+              <ul class="r-bullets">
+                <li>{item.summary}</li>
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .resume-wrap {
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .resume-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .back-link {
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 140ms var(--ease);
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  .print-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .r-head {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .r-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 48px);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .r-name span {
+    color: var(--accent-text);
+  }
+
+  .r-contact {
+    margin: 12px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: var(--muted);
+  }
+
+  .r-contact a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .r-section {
+    margin-top: 24px;
+  }
+
+  .r-h2 {
+    margin: 0 0 12px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  .r-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .r-sub {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .r-date {
+    color: var(--dim);
+  }
+
+  .r-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .r-skills strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .r-entry + .r-entry {
+    margin-top: 16px;
+  }
+
+  .r-entry-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .r-stack {
+    color: var(--muted);
+  }
+
+  .r-bullets {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .r-bullets li + li {
+    margin-top: 4px;
+  }
+
+  @media (max-width: 560px) {
+    .resume-wrap {
+      padding-top: 24px;
+      padding-bottom: 36px;
+    }
+
+    .resume-toolbar {
+      flex-wrap: wrap;
+    }
+
+    .print-btn {
+      height: 40px;
+    }
+
+    .r-row > div {
+      min-width: 0;
+    }
+  }
+
+  @media print {
+    .resume-wrap {
+      padding: 0;
+    }
+
+    .r-head {
+      border-bottom-color: #111111;
+    }
+
+    .r-name span {
+      color: #111111;
+    }
+  }
+</style>

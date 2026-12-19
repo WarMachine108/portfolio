@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile.js';
+---
+
+<BaseLayout
+  title={`404 — ${profile.name}`}
+  description="Page not found."
+>
+  <section class="wrap-narrow nf-wrap">
+    <div class="chamfer-shell nf-card">
+      <div class="chamfer-inner nf-inner">
+        <span class="nf-code mono">ERR // 404</span>
+        <h1 class="nf-title">Off track</h1>
+        <p class="nf-copy">
+          That route doesn’t exist on this site. Head back to the grid or jump
+          straight to projects or resume.
+        </p>
+        <div class="nf-actions">
+          <a href="/" class="nf-btn nf-btn-primary chamfer-sm">← Back to home</a>
+          <a href="/#projects" class="nf-btn chamfer-sm">Projects</a>
+          <a href="/resume" class="nf-btn chamfer-sm">Resume</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-wrap {
+    padding-top: 72px;
+    padding-bottom: 96px;
+  }
+
+  .nf-inner {
+    padding: 32px;
+  }
+
+  .nf-code {
+    font-size: 12px;
+    color: var(--accent-text);
+    letter-spacing: 0.08em;
+  }
+
+  .nf-title {
+    margin: 8px 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .nf-copy {
+    margin: 0 0 24px;
+    color: var(--muted);
+    max-width: 48ch;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+
+  .nf-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .nf-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .nf-btn-primary:hover {
+    opacity: 0.92;
+    background: var(--accent);
+  }
+</style>
