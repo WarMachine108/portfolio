@@ -2,7 +2,7 @@
 
 Personal backend, data, and systems engineering portfolio built with **Astro**, **Markdown**, **plain CSS**, and **Vanilla JS**.
 
-**Live site:** https://tanmay-portfolio-teal.vercel.app *(custom domain `tanmayagarwal.is-a.dev` pending merge of `is-a-dev/register#65998`)*
+**Live site:** https://tanmayagarwal.is-a.dev *(fallback: `https://tanmay-portfolio-teal.vercel.app`)*
 
 ## Structure
 
@@ -15,8 +15,9 @@ Personal backend, data, and systems engineering portfolio built with **Astro**, 
 - `src/pages/404.astro` — Custom F1-themed 404 page.
 - `src/pages/sitemap.xml.js` — Dynamic XML sitemap generator.
 - `public/demos/` — Embedded H.264 demo videos and JPG poster thumbnails for `KITSUMA`, `NetFlex`, `Stock Market Simulator`, and `Resonance Music Player`.
+- `public/favicon.*` & `public/apple-touch-icon.png` — Green `TA` favicon suite (`svg`, `ico`, `48/96/192` PNG, `180×180` iOS icon).
 - `public/og-image.png` — `1200×630` OpenGraph / Twitter preview card.
-- `src/styles/global.css` — Red Bull Night (dark default) + Porsche GT Silver (light) design tokens.
+- `src/styles/global.css` — Dark (`#00e676` emerald accent) and light (`#007032` racing green accent) design tokens.
 
 ## Local Commands
 
@@ -35,5 +36,3 @@ npm run preview   # Preview built static site locally
 ```bash
 npx vercel deploy --prod --yes
 ```
-
-- Once `is-a-dev/register#65998` is merged, switch `site` in `astro.config.mjs` and `Sitemap:` in `public/robots.txt` from `https://tanmay-portfolio-teal.vercel.app` to `https://tanmayagarwal.is-a.dev` and redeploy.

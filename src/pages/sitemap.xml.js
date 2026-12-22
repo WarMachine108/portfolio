@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
 export async function GET({ site }) {
-  const base = site ? site.toString().replace(/\/$/, '') : 'https://tanmay-portfolio-teal.vercel.app';
+  const base = site ? site.toString().replace(/\/$/, '') : 'https://tanmayagarwal.is-a.dev';
   const projects = (await getCollection('projects')).sort(
     (a, b) => a.data.order - b.data.order
   );

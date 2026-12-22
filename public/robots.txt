@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tanmay-portfolio-teal.vercel.app/sitemap.xml
+Sitemap: https://tanmayagarwal.is-a.dev/sitemap.xml

@@ -12,9 +12,9 @@
   --dim: #838ca0;
   --line: rgba(240, 242, 247, 0.09);
   --line-strong: rgba(240, 242, 247, 0.16);
-  --accent: #e10600;
-  --accent-text: #e10600;
-  --on-accent: #ffffff;
+  --accent: #00e676;
+  --accent-text: #00e676;
+  --on-accent: #080a0f;
   --code-bg: #0c1018;
 }
 
@@ -28,8 +28,8 @@
   --dim: #4f5563;
   --line: rgba(17, 19, 24, 0.09);
   --line-strong: rgba(17, 19, 24, 0.18);
-  --accent: #b00400;
-  --accent-text: #b00400;
+  --accent: #007032;
+  --accent-text: #007032;
   --on-accent: #ffffff;
   --code-bg: #d8dbe2;
 }

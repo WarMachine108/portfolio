@@ -2,8 +2,6 @@
 title: Resonance Music Player
 subtitle: C++17 terminal audio player with FTXUI, BASS playback, custom AVL sorting, and atomic metadata storage
 category: Systems · Audio TUI
-pos: P4
-stripe: silver
 period: Oct 2025 – Nov 2026
 stack:
   - C++17

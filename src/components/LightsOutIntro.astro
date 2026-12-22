@@ -1,5 +1,6 @@
 <!-- F1 Starting Lights ("Lights Out") animated telemetry & split-gate intro.
-     Plays once per browser session on entry, or on manual replay. -->
+     Shows an Enter gate once per session so browser audio is unlocked,
+     then plays the full 5-light sequence with sound. -->
 <div id="lights-out" class="lo-overlay no-print" aria-hidden="true">
   <div class="lo-curtain lo-curtain-top">
     <div class="lo-grid-bg" aria-hidden="true"></div>
@@ -24,6 +25,13 @@
 
   <div class="lo-seam" aria-hidden="true">
     <span class="lo-seam-flash"></span>
+  </div>
+
+  <div id="lo-gate" class="lo-gate">
+    <div class="lo-gate-brand">Tanmay <span>Agarwal</span></div>
+    <button id="lo-enter" type="button" class="lo-enter chamfer-sm">
+      Enter
+    </button>
   </div>
 
   <div class="lo-center">
@@ -91,13 +99,16 @@
     const timerEl = document.getElementById('lo-timer');
     const rpmEl = document.getElementById('lo-rpm');
     const skipBtn = document.getElementById('lo-skip');
+    const enterBtn = document.getElementById('lo-enter');
     const pods = Array.from(document.querySelectorAll('[data-pod]'));
     const revs = Array.from(document.querySelectorAll('[data-rev]'));
 
     if (!overlay) return;
 
     let active = false;
+    let awaitingEnter = false;
     let timers = [];
+    let exitTimers = [];
     let rafId = 0;
     let seqStart = 0;
     let litCount = 0;
@@ -107,6 +118,8 @@
     function clearTimers() {
       timers.forEach((id) => clearTimeout(id));
       timers = [];
+      exitTimers.forEach((id) => clearTimeout(id));
+      exitTimers = [];
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -114,11 +127,20 @@
     }
 
     function onKeySkip(e) {
-      if (!active) return;
-      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+      if (!active && !awaitingEnter) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        window.__f1Audio?.unlock?.();
+        window.__f1Audio?.click();
+        finishIntro(true);
+      } else if (awaitingEnter && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        window.__f1Audio?.unlock?.();
+        startSequence();
+      } else if (active && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         window.__f1Audio?.click();
-        finishIntro();
+        finishIntro(false);
       }
     }
 
@@ -165,32 +187,53 @@
     }
 
     function finishIntro(immediate) {
-      if (!active) return;
+      if (!active && !awaitingEnter) return;
+      const wasGate = awaitingEnter;
       active = false;
+      awaitingEnter = false;
       clearTimers();
       window.removeEventListener('keydown', onKeySkip);
+      overlay.classList.remove('lo-await');
       overlay.classList.add('lo-go');
-      const openDelay = immediate ? 0 : 170;
-      setTimeout(() => {
-        overlay.classList.add('lo-exit');
-      }, openDelay);
-      setTimeout(() => {
-        root.classList.remove('has-intro');
-        overlay.setAttribute('aria-hidden', 'true');
-        setPageInert(false);
-        overlay.classList.remove('lo-exit', 'lo-go', 'lo-play');
-        pods.forEach((p) => p.classList.remove('lit'));
-        revs.forEach((r) => r.classList.remove('lit'));
-      }, openDelay + 420);
+      const openDelay = immediate || wasGate ? 0 : 170;
+      exitTimers.push(
+        setTimeout(() => {
+          overlay.classList.add('lo-exit');
+        }, openDelay)
+      );
+      exitTimers.push(
+        setTimeout(() => {
+          root.classList.remove('has-intro');
+          overlay.setAttribute('aria-hidden', 'true');
+          setPageInert(false);
+          overlay.classList.remove('lo-exit', 'lo-go', 'lo-play', 'lo-await');
+          pods.forEach((p) => p.classList.remove('lit'));
+          revs.forEach((r) => r.classList.remove('lit'));
+        }, openDelay + 420)
+      );
+    }
+
+    function showGate() {
+      clearTimers();
+      active = false;
+      awaitingEnter = true;
+      overlay.classList.remove('lo-exit', 'lo-go', 'lo-play');
+      overlay.classList.add('lo-await');
+      overlay.setAttribute('aria-hidden', 'false');
+      setPageInert(true);
+      root.classList.add('has-intro');
+      window.addEventListener('keydown', onKeySkip);
+      setTimeout(() => enterBtn?.focus({ preventScroll: true }), 0);
     }
 
     function startSequence() {
       clearTimers();
       active = true;
+      awaitingEnter = false;
       litCount = 0;
       currentRpm = 8400;
       lastRpmSample = 0;
-      overlay.classList.remove('lo-exit', 'lo-go', 'lo-play');
+      overlay.classList.remove('lo-exit', 'lo-go', 'lo-play', 'lo-await');
       pods.forEach((p) => p.classList.remove('lit'));
       revs.forEach((r) => r.classList.remove('lit'));
 
@@ -245,16 +288,23 @@
 
     window.__replayLightsOut = function () {
       window.scrollTo({ top: 0, behavior: 'auto' });
+      window.__f1Audio?.unlock?.();
       startSequence();
     };
 
+    enterBtn?.addEventListener('click', () => {
+      window.__f1Audio?.unlock?.();
+      startSequence();
+    });
+
     skipBtn?.addEventListener('click', () => {
+      window.__f1Audio?.unlock?.();
       window.__f1Audio?.click();
-      finishIntro(false);
+      finishIntro(awaitingEnter);
     });
 
     if (root.classList.contains('has-intro')) {
-      startSequence();
+      showGate();
     }
   })();
 </script>
@@ -304,12 +354,12 @@
   }
 
   .lo-overlay.lo-exit .lo-curtain-top {
-    border-bottom-color: rgba(225, 6, 0, 0.7);
+    border-bottom-color: rgba(0, 230, 118, 0.7);
     transform: translateY(-104%);
   }
 
   .lo-overlay.lo-exit .lo-curtain-bot {
-    border-top-color: rgba(225, 6, 0, 0.7);
+    border-top-color: rgba(0, 230, 118, 0.7);
     transform: translateY(104%);
   }
 
@@ -381,7 +431,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(225, 6, 0, 0.55),
+      rgba(0, 230, 118, 0.55),
       transparent
     );
   }
@@ -395,23 +445,27 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(225, 6, 0, 0.45),
+      rgba(0, 230, 118, 0.45),
       transparent
     );
   }
 
+  .lo-overlay.lo-await .lo-streak-1,
   .lo-overlay.lo-play .lo-streak-1 {
     animation: lo-streak-pass 1.6s linear infinite 0.1s;
   }
 
+  .lo-overlay.lo-await .lo-streak-2,
   .lo-overlay.lo-play .lo-streak-2 {
     animation: lo-streak-pass 1.25s linear infinite 0.45s;
   }
 
+  .lo-overlay.lo-await .lo-streak-3,
   .lo-overlay.lo-play .lo-streak-3 {
     animation: lo-streak-pass 1.85s linear infinite 0.7s;
   }
 
+  .lo-overlay.lo-await .lo-streak-4,
   .lo-overlay.lo-play .lo-streak-4 {
     animation: lo-streak-pass 1.4s linear infinite 0.25s;
   }
@@ -449,8 +503,8 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: #e10600;
-    box-shadow: 0 0 18px rgba(225, 6, 0, 0.85);
+    background: #00e676;
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.85);
     transform: scaleX(0);
     transform-origin: center;
     opacity: 0;
@@ -473,6 +527,62 @@
       transform: scaleX(1);
       opacity: 0;
     }
+  }
+
+  /* Enter gate (shown once per session to unlock Web Audio) */
+  .lo-gate {
+    display: none;
+    position: relative;
+    z-index: 5;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .lo-overlay.lo-await .lo-gate {
+    display: flex;
+  }
+
+  .lo-overlay.lo-await .lo-center {
+    display: none;
+  }
+
+  .lo-gate-brand {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 7vw, 68px);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    color: #f0f2f7;
+  }
+
+  .lo-gate-brand span {
+    color: #00e676;
+  }
+
+  .lo-enter {
+    height: 44px;
+    min-width: 148px;
+    padding: 0 28px;
+    background: #00e676;
+    color: #080a0f;
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lo-enter:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .lo-enter:active {
+    transform: translateY(0);
   }
 
   /* Center gantry assembly */
@@ -528,7 +638,7 @@
   }
 
   .lo-status {
-    color: #e10600;
+    color: #00e676;
     font-weight: 500;
   }
 
@@ -606,7 +716,7 @@
     width: 100%;
     aspect-ratio: 1;
     border-radius: 999px;
-    background: #1a0d10;
+    background: #0d1a14;
     border: 1px solid rgba(255, 255, 255, 0.04);
     transition: background-color 60ms linear, box-shadow 60ms linear;
   }
@@ -616,14 +726,14 @@
   }
 
   .lo-pod.lit {
-    border-color: rgba(225, 6, 0, 0.55);
+    border-color: rgba(0, 230, 118, 0.55);
     transform: scale(1.05);
   }
 
   .lo-pod.lit .lo-lamp {
-    background: #e10600;
-    box-shadow: 0 0 18px rgba(225, 6, 0, 0.85),
-      inset 0 0 6px rgba(255, 210, 210, 0.45);
+    background: #00e676;
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.85),
+      inset 0 0 6px rgba(210, 255, 232, 0.5);
   }
 
   /* 5-stage RPM ramp bar */
@@ -642,8 +752,8 @@
   }
 
   .lo-rev-bar span.lit {
-    background: #e10600;
-    box-shadow: 0 0 10px rgba(225, 6, 0, 0.65);
+    background: #00e676;
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.65);
   }
 
   .lo-identity {
@@ -664,7 +774,7 @@
   }
 
   .lo-brand span {
-    color: #e10600;
+    color: #00e676;
   }
 
   .lo-sub {

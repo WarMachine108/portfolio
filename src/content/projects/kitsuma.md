@@ -2,8 +2,6 @@
 title: KITSUMA
 subtitle: Hierarchy-based version control system combining C++17 Myers three-way merging with PostgreSQL workflows
 category: Systems · VCS
-pos: P1
-stripe: red
 period: Feb 2026 – Nov 2026
 stack:
   - C++17

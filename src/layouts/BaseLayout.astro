@@ -10,6 +10,56 @@ const {
   activeSection = '',
 } = Astro.props;
 
+const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://tanmayagarwal.is-a.dev';
+const structuredData = isHome
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          name: profile.name,
+          alternateName: ['tanmayagarwal.is-a.dev'],
+          url: `${siteUrl}/`,
+        },
+        {
+          '@type': 'WebPage',
+          url: `${siteUrl}/`,
+          name: title,
+          description,
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: `${siteUrl}/images/tanmay.jpg`,
+            width: 772,
+            height: 1024,
+          },
+          thumbnailUrl: `${siteUrl}/images/tanmay.jpg`,
+        },
+        {
+          '@type': 'Person',
+          name: profile.name,
+          url: `${siteUrl}/`,
+          image: `${siteUrl}/images/tanmay.jpg`,
+          jobTitle: profile.role,
+          description,
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Noida',
+            addressCountry: 'IN',
+          },
+          alumniOf: {
+            '@type': 'CollegeOrUniversity',
+            name: profile.education.institution,
+            alternateName: 'JIIT Noida',
+          },
+          sameAs: [profile.github.url, profile.linkedin.url],
+        },
+      ],
+    }
+  : null;
+
+const fontsUrl =
+  'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
+
 const navItems = [
   { id: 'about', label: 'About', href: isHome ? '#about' : '/#about' },
   {
@@ -30,44 +80,55 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <meta property="og:image" content={new URL('/og-image.png?v=2', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tanmay Agarwal — Backend, Data & Systems Engineering" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL('/og-image.png', Astro.site)} />
+    <meta name="twitter:image" content={new URL('/og-image.png?v=2', Astro.site)} />
     {
       isHome && (
         <meta
           name="google-site-verification"
-          content="So11lcefu8kZwRiHl-ZD84TF1aOqD9JSygvCNnNNTqE"
+          content="rLPNM4HGcq1WWGf9fYLA3G-CnPYn2-1iiO8On2zCPH0"
         />
       )
     }
+    {
+      structuredData && (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={JSON.stringify(structuredData)}
+        />
+      )
+    }
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={fontsUrl} />
     <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href={fontsUrl}
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet"
-      />
+      <link href={fontsUrl} rel="stylesheet" />
     </noscript>
     <script is:inline define:vars={{ isHome }}>
       (function () {
@@ -230,7 +291,6 @@ const navItems = [
             >
               <span class="mobile-nav-num mono">CV</span>
               <span class="mobile-nav-label">Resume</span>
-              <span class="mobile-nav-hint mono">Print-ready →</span>
             </a>
           </nav>
         </div>
@@ -270,7 +330,43 @@ const navItems = [
         const sfxLabel = document.getElementById('sfx-toggle-label');
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
-        let sfxEnabled = localStorage.getItem('f1-sfx') !== 'off';
+        let audioUnlocked = false;
+        let sfxEnabled = true;
+        try {
+          sfxEnabled = localStorage.getItem('f1-sfx') !== 'off';
+        } catch (e) {}
+
+        function setPlaybackSession() {
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+              navigator.audioSession.type = 'playback';
+            }
+          } catch (e) {}
+        }
+
+        function playSilentUnlock(ctx) {
+          try {
+            const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          } catch (e) {}
+        }
+
+        function resumeCtx(ctx) {
+          if (!ctx || ctx.state === 'running') return null;
+          try {
+            const p = ctx.resume();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {});
+            }
+            return p;
+          } catch (e) {
+            return null;
+          }
+        }
 
         function syncSfxUI() {
           if (sfxBtn) {
@@ -288,6 +384,7 @@ const navItems = [
 
         function ensureAudio() {
           if (!sfxEnabled || !AudioCtx) return null;
+          setPlaybackSession();
           if (!audioCtx) {
             try {
               audioCtx = new AudioCtx();
@@ -295,178 +392,208 @@ const navItems = [
               return null;
             }
           }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
+          if (audioCtx.state !== 'running') {
+            resumeCtx(audioCtx);
           }
           return audioCtx;
         }
 
         function unlockAudio() {
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          } else if (!audioCtx && sfxEnabled && AudioCtx) {
-            try {
-              audioCtx = new AudioCtx();
-              if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-              }
-            } catch (e) {}
+          if (!sfxEnabled || !AudioCtx) return;
+          setPlaybackSession();
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          if (!audioUnlocked || ctx.state !== 'running') {
+            playSilentUnlock(ctx);
+          }
+          if (ctx.state !== 'running') {
+            resumeCtx(ctx);
           }
         }
 
-        window.addEventListener('pointerdown', unlockAudio, { passive: true });
-        window.addEventListener('keydown', unlockAudio, { passive: true });
+        ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((evt) => {
+          window.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            audioUnlocked = false;
+          } else if (audioCtx && audioCtx.state !== 'running') {
+            resumeCtx(audioCtx);
+          }
+        });
+
+        function runWhenReady(play) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          if (ctx.state === 'running') {
+            play(ctx);
+            return;
+          }
+          const calledAt = performance.now();
+          const p = resumeCtx(ctx);
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (ctx.state === 'running' && performance.now() - calledAt < 260) {
+                play(ctx);
+              }
+            }).catch(() => {});
+          }
+        }
 
         window.__f1Audio = {
           isEnabled: () => sfxEnabled,
+          unlock() {
+            unlockAudio();
+          },
           beep(idx) {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            const freq = 880 + (idx || 0) * 18;
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.006);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.09);
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              const freq = 880 + (idx || 0) * 18;
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.09);
+            });
           },
           launch() {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
 
-            // Dual detuned F1 rev + upshift drop
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(520, now);
-            filter.frequency.exponentialRampToValueAtTime(2600, now + 0.22);
-            filter.frequency.exponentialRampToValueAtTime(900, now + 0.48);
+              // Dual detuned F1 rev + upshift drop
+              const filter = ctx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(520, now);
+              filter.frequency.exponentialRampToValueAtTime(2600, now + 0.22);
+              filter.frequency.exponentialRampToValueAtTime(900, now + 0.48);
 
-            const revGain = ctx.createGain();
-            revGain.gain.setValueAtTime(0.0001, now);
-            revGain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
-            revGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+              const revGain = ctx.createGain();
+              revGain.gain.setValueAtTime(0.0001, now);
+              revGain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+              revGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
 
-            [115, 173].forEach((baseFreq) => {
-              const osc = ctx.createOscillator();
-              osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(baseFreq, now);
-              osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.9, now + 0.22);
-              osc.frequency.setValueAtTime(baseFreq * 1.95, now + 0.23);
-              osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.48);
-              osc.connect(filter);
-              osc.start(now);
-              osc.stop(now + 0.5);
+              [115, 173].forEach((baseFreq) => {
+                const osc = ctx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.9, now + 0.22);
+                osc.frequency.setValueAtTime(baseFreq * 1.95, now + 0.23);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.48);
+                osc.connect(filter);
+                osc.start(now);
+                osc.stop(now + 0.5);
+              });
+
+              filter.connect(revGain);
+              revGain.connect(ctx.destination);
+
+              // Air-shutter whoosh
+              const bufSize = Math.floor(ctx.sampleRate * 0.34);
+              const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+              const ch = buf.getChannelData(0);
+              for (let i = 0; i < bufSize; i++) {
+                ch[i] = Math.random() * 2 - 1;
+              }
+              const noise = ctx.createBufferSource();
+              noise.buffer = buf;
+              const bp = ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(700, now);
+              bp.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
+              bp.Q.value = 1.4;
+              const nGain = ctx.createGain();
+              nGain.gain.setValueAtTime(0.0001, now);
+              nGain.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
+              nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+              noise.connect(bp);
+              bp.connect(nGain);
+              nGain.connect(ctx.destination);
+              noise.start(now);
             });
-
-            filter.connect(revGain);
-            revGain.connect(ctx.destination);
-
-            // Air-shutter whoosh
-            const bufSize = Math.floor(ctx.sampleRate * 0.34);
-            const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-            const ch = buf.getChannelData(0);
-            for (let i = 0; i < bufSize; i++) {
-              ch[i] = Math.random() * 2 - 1;
-            }
-            const noise = ctx.createBufferSource();
-            noise.buffer = buf;
-            const bp = ctx.createBiquadFilter();
-            bp.type = 'bandpass';
-            bp.frequency.setValueAtTime(700, now);
-            bp.frequency.exponentialRampToValueAtTime(2400, now + 0.32);
-            bp.Q.value = 1.4;
-            const nGain = ctx.createGain();
-            nGain.gain.setValueAtTime(0.0001, now);
-            nGain.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
-            nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-            noise.connect(bp);
-            bp.connect(nGain);
-            nGain.connect(ctx.destination);
-            noise.start(now);
           },
           click() {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1320, now);
-            osc.frequency.exponentialRampToValueAtTime(1880, now + 0.022);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.042, now + 0.003);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.036);
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(1320, now);
+              osc.frequency.exponentialRampToValueAtTime(1880, now + 0.022);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.042, now + 0.003);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.036);
+            });
           },
           shift(mode) {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            if (mode === 'light') {
-              osc.frequency.setValueAtTime(440, now);
-              osc.frequency.setValueAtTime(660, now + 0.035);
-            } else {
-              osc.frequency.setValueAtTime(560, now);
-              osc.frequency.setValueAtTime(380, now + 0.035);
-            }
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.05, now + 0.004);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.085);
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              if (mode === 'light') {
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(660, now + 0.035);
+              } else {
+                osc.frequency.setValueAtTime(560, now);
+                osc.frequency.setValueAtTime(380, now + 0.035);
+              }
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.05, now + 0.004);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.085);
+            });
           },
           key() {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(920, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.018, now + 0.002);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.016);
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(920, now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.018, now + 0.002);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.016);
+            });
           },
           ack(ok) {
-            const ctx = ensureAudio();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = ok ? 'triangle' : 'sawtooth';
-            if (ok) {
-              osc.frequency.setValueAtTime(780, now);
-              osc.frequency.setValueAtTime(1180, now + 0.035);
-            } else {
-              osc.frequency.setValueAtTime(210, now);
-              osc.frequency.exponentialRampToValueAtTime(145, now + 0.09);
-            }
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(ok ? 0.048 : 0.04, now + 0.004);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.1);
+            runWhenReady((ctx) => {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = ok ? 'triangle' : 'sawtooth';
+              if (ok) {
+                osc.frequency.setValueAtTime(780, now);
+                osc.frequency.setValueAtTime(1180, now + 0.035);
+              } else {
+                osc.frequency.setValueAtTime(210, now);
+                osc.frequency.exponentialRampToValueAtTime(145, now + 0.09);
+              }
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(ok ? 0.048 : 0.04, now + 0.004);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.1);
+            });
           },
         };
 
@@ -474,10 +601,12 @@ const navItems = [
 
         sfxBtn?.addEventListener('click', () => {
           sfxEnabled = !sfxEnabled;
-          localStorage.setItem('f1-sfx', sfxEnabled ? 'on' : 'off');
+          try {
+            localStorage.setItem('f1-sfx', sfxEnabled ? 'on' : 'off');
+          } catch (e) {}
           syncSfxUI();
           if (sfxEnabled) {
-            ensureAudio();
+            unlockAudio();
             window.__f1Audio.shift('light');
           }
         });
@@ -489,6 +618,7 @@ const navItems = [
             target.id === 'theme-toggle' ||
             target.id === 'sfx-toggle' ||
             target.id === 'lo-skip' ||
+            target.id === 'lo-enter' ||
             target.id === 'copy-email-btn' ||
             target.hasAttribute('data-mode-btn') ||
             target.hasAttribute('data-pt-cmd')
@@ -879,11 +1009,6 @@ const navItems = [
 
   .mobile-nav-label {
     font-weight: 500;
-  }
-
-  .mobile-nav-hint {
-    margin-left: auto;
-    color: var(--dim);
   }
 
   .mobile-nav-link[aria-current='true'] {

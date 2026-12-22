@@ -2,7 +2,6 @@
 
 export const profile = {
   name: 'Tanmay Agarwal',
-  shortMark: 'TA // 01',
   handle: 'tanmay',
   role: 'Backend, Data & Systems Engineering',
   location: 'Noida, India',
@@ -12,8 +11,8 @@ export const profile = {
     url: 'https://github.com/WarMachine108',
   },
   linkedin: {
-    label: 'linkedin.com/in/tanmay-agarwal-910363341',
-    url: 'https://linkedin.com/in/tanmay-agarwal-910363341',
+    label: 'linkedin.com/in/tanmayagg',
+    url: 'https://www.linkedin.com/in/tanmayagg/',
   },
   education: {
     degree: 'Integrated Dual Degree in Computer Science',
@@ -81,12 +80,7 @@ export const profile = {
     {
       category: 'Systems',
       key: 'systems',
-      items: [
-        'Data structures and algorithms',
-        'Object-oriented programming',
-        'TCP sockets',
-        'Multithreading',
-      ],
+      items: ['TCP sockets', 'Multithreading'],
     },
     {
       category: 'ML & Libraries',
@@ -124,8 +118,6 @@ export const profile = {
   experience: [
     {
       slug: 'axentra-os',
-      pos: 'P1',
-      stripe: 'red',
       role: 'Database Engineer Intern',
       company: 'AXENTRA OS',
       period: 'May 2026 – Aug 2026',
@@ -143,8 +135,6 @@ export const profile = {
   projects: [
     {
       slug: 'kitsuma',
-      pos: 'P1',
-      stripe: 'red',
       title: 'KITSUMA',
       category: 'Systems / VCS',
       stack: ['C++17', 'Python 3', 'PostgreSQL', 'Myers Diff', 'unittest'],
@@ -159,8 +149,6 @@ export const profile = {
     },
     {
       slug: 'netflex',
-      pos: 'P2',
-      stripe: 'yellow',
       title: 'NetFlex',
       category: 'Networking / Protocol',
       stack: ['C++17', 'Winsock2', 'Win32 API', 'Multithreading'],
@@ -174,8 +162,6 @@ export const profile = {
     },
     {
       slug: 'stock-market-simulator',
-      pos: 'P3',
-      stripe: 'cobalt',
       title: 'Stock Market Simulator',
       category: 'Desktop / FinTech',
       stack: ['Java 21', 'JavaFX', 'Maven Wrapper', 'JUnit', 'GitHub Actions'],
@@ -190,8 +176,6 @@ export const profile = {
     },
     {
       slug: 'resonance-music-player',
-      pos: 'P4',
-      stripe: 'silver',
       title: 'Resonance Music Player',
       category: 'Systems / Audio TUI',
       stack: ['C++17', 'FTXUI', 'BASS Audio', 'CMake', 'Ninja'],

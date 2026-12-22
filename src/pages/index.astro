@@ -11,8 +11,8 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
 ---
 
 <BaseLayout
-  title={`${profile.name} — ${profile.role}`}
-  description={profile.onTrack.headline}
+  title={`${profile.name} — Backend & Systems | JIIT Noida`}
+  description="CS student at JIIT Noida building backend, data & systems software — KITSUMA, NetFlex, Stock Market Simulator, and Resonance Music Player."
   isHome={true}
 >
   <div id="top"></div>
@@ -326,10 +326,6 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
         <span class="c-k mono">LinkedIn</span>
         <span>{profile.linkedin.label} ↗</span>
       </a>
-      <a href="/resume" data-astro-prefetch="hover" class="c-row c-link">
-        <span class="c-k mono">Resume</span>
-        <span>/resume (A4 print-ready) →</span>
-      </a>
     </div>
   </section>
 </BaseLayout>
@@ -385,23 +381,12 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(email).then(onCopied).catch(() => {
-            try {
-              const ta = document.createElement('textarea');
-              ta.value = email;
-              ta.setAttribute('readonly', '');
-              ta.style.position = 'fixed';
-              ta.style.opacity = '0';
-              document.body.appendChild(ta);
-              ta.select();
-              const ok = document.execCommand('copy');
-              document.body.removeChild(ta);
-              ok ? onCopied() : onFail();
-            } catch (e) {
-              onFail();
-            }
-          });
+          navigator.clipboard.writeText(email).then(onCopied).catch(fallbackCopy);
         } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
           try {
             const ta = document.createElement('textarea');
             ta.value = email;
@@ -441,13 +426,6 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
     min-width: 0;
   }
 
-  .hero-eyebrow {
-    margin: 0;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--muted);
-  }
-
   .hero-status-row {
     display: flex;
     align-items: center;
@@ -471,7 +449,7 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: #22c55e;
+    background: var(--accent);
   }
 
   .hero-name {
@@ -693,11 +671,6 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
     gap: 4px;
   }
 
-  .fact-row {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
   .fact-k {
     color: var(--dim);
     margin-bottom: 4px;
@@ -882,39 +855,6 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
     color: var(--text);
   }
 
-  .edu-strip {
-    margin-top: 24px;
-    padding: 16px 20px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--line);
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .edu-k {
-    color: var(--dim);
-    margin-bottom: 4px;
-  }
-
-  .edu-deg {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .edu-inst {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 4px;
-  }
-
-  .edu-period {
-    color: var(--dim);
-  }
-
   /* 05 Contact */
   .contact-email-row {
     display: flex;
@@ -1001,11 +941,6 @@ const projectEntries = entries.filter((e) => e.id !== 'axentra-os');
 
     .hero-photo-wrap {
       max-width: 240px;
-    }
-
-    .about-layout {
-      grid-template-columns: 1fr;
-      gap: 24px;
     }
   }
 

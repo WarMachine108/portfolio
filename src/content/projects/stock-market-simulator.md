@@ -2,8 +2,6 @@
 title: Stock Market Simulator
 subtitle: Java 21 paper trading app refactored into Maven, decimal arithmetic, and atomic JSON recovery
 category: Desktop · FinTech
-pos: P3
-stripe: cobalt
 period: Nov 2025 – Nov 2026
 stack:
   - Java 21

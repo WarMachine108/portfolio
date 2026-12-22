@@ -2,8 +2,6 @@
 title: AXENTRA OS — CDC Data Pipeline
 subtitle: Database Engineer Intern · Multi-stage ingestion from Shopify webhooks to ClickHouse analytics
 category: Experience · Data Pipeline
-pos: P1
-stripe: red
 period: May 2026 – Aug 2026
 stack:
   - Django

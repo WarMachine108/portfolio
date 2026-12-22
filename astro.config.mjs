@@ -1,8 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // Switch back to 'https://tanmayagarwal.is-a.dev' once is-a-dev/register#65998 is merged.
-  site: 'https://tanmay-portfolio-teal.vercel.app',
+  site: 'https://tanmayagarwal.is-a.dev',
   prefetch: {
     defaultStrategy: 'hover',
   },

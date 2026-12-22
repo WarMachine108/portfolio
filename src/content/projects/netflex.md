@@ -2,8 +2,6 @@
 title: NetFlex
 subtitle: Custom C++17 TCP application-layer protocol with 8-byte binary framing and live Win32 byte inspection
 category: Networking · Protocol
-pos: P2
-stripe: yellow
 period: Nov 2026
 stack:
   - C++17

@@ -8,8 +8,6 @@ const projects = defineCollection({
     title: z.string(),
     subtitle: z.string(),
     category: z.string(),
-    pos: z.string(),
-    stripe: z.enum(['red', 'yellow', 'cobalt', 'silver']),
     period: z.string(),
     stack: z.array(z.string()),
     repoUrl: z.string().optional(),
